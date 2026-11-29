@@ -1,0 +1,12 @@
+# Environment the Software Factory prepares for this repository (read at the base tip, trusted as declared).
+# The guest template already ships git, bash, curl, python3, docker and gh. Alpine v3.23 keeps only the current build of a package:
+# when an exact version here leaves the mirror, new preparations are refused until it is updated.
+# go.mod requires Go 1.26.3; Alpine v3.23 ships 1.25.10 with GOTOOLCHAIN=local. Run go commands with GOTOOLCHAIN=auto so the go command
+# downloads the toolchain go.mod asks for (verified against sum.golang.org). gremlins (make mutate) is not packaged for Alpine: install it
+# with `GOTOOLCHAIN=auto go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0` before `make check`.
+schemaVersion: 1
+apk:
+  - name: go
+    version: 1.25.10-r0
+  - name: make
+    version: 4.4.1-r3

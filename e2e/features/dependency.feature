@@ -391,7 +391,7 @@ Feature: Issue dependencies (blocked_by)
       """
     When I run `mt list --vault <vault>`
     Then the exit code is 0
-    And stdout contains "pkm-002  deferred and blocked [defer 01-01 00:00] [blocked]"
+    And stdout contains "pkm-002  deferred and blocked [defer 99-01-01 00:00] [blocked]"
     When I run `mt list --vault <vault> --all`
     Then the exit code is 0
-    And stdout contains "pkm-002  deferred and blocked [defer 01-01 00:00] [blocked]"
+    And stdout contains "pkm-002  deferred and blocked [defer 99-01-01 00:00] [blocked]"

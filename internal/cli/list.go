@@ -139,6 +139,7 @@ Each line is a status glyph (○ open, ◐ in_progress, ● done, ? for a
 custom status), the ID, and the title. Issues blocked by another
 non-done Issue carry a [blocked] suffix; claimed issues carry a
 [claimed] suffix. Only done issues are hidden by default; --all shows
-them too. Issues deferred to the future are always shown, marked with
-a [defer MM-DD HH:MM] suffix. Use --status and --label to narrow the
-view.`
+them too. Issues deferred to the future are always shown, marked with a
+  [defer MM-DD HH:MM] suffix in the current local calendar year or
+  [defer YY-MM-DD HH:MM] otherwise. Use --status and --label to narrow
+  the view.`

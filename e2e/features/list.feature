@@ -4,7 +4,8 @@ Feature: List issues
   (lowest rank first), then the Backlog by created_at, then ID — with a
   status glyph per line. Only done issues are hidden by default (--all
   shows them too); future-deferred issues are always shown, marked with
-  a [defer MM-DD HH:MM] suffix; --status and --label narrow the view; a
+  [defer MM-DD HH:MM] in the current local calendar year or
+  [defer YY-MM-DD HH:MM] otherwise; --status and --label narrow the view; a
   duplicate rank prints a warning to stderr. The ordering comparator is
   decision-dense pure logic covered at Seam 2 (internal/list); these
   scenarios cover the process: the compiled binary against a temporary
@@ -209,11 +210,11 @@ Feature: List issues
     When I run `mt list --vault <vault>`
     Then the exit code is 0
     And stdout contains "pkm-001"
-    And stdout contains "pkm-002  deferred future [defer 06-15 14:30]"
+    And stdout contains "pkm-002  deferred future [defer 99-06-15 14:30]"
     And stdout contains "pkm-003"
     When I run `mt list --vault <vault> --all`
     Then the exit code is 0
-    And stdout contains "pkm-002  deferred future [defer 06-15 14:30]"
+    And stdout contains "pkm-002  deferred future [defer 99-06-15 14:30]"
     And stdout does not contain "pkm-003  deferred past [defer"
 
   Scenario: list filters by status

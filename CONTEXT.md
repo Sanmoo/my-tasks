@@ -92,7 +92,15 @@ que registra que o trabalho começou.
 _Avoid_: assignee, responsável, reserva, lock
 
 **Status**:
-O estado de uma issue: `open`, `in_progress`, `done`, mais status personalizados definidos na configuração do vault. Não há máquina de estados imposta; apenas `pick-next` (→ `in_progress`, pulando issues blocked) e `done` (terminal) têm comportamento especial.
+O estado de uma issue: `open`, `in_progress`, `done`, mais status personalizados definidos na configuração do vault. Não há máquina de estados imposta; apenas `pick-next` (→ `in_progress`, pulando issues blocked) e `done` (terminal, exceto numa Issue com Recorrência) têm comportamento especial.
+
+**Recorrência**:
+A regra de calendário de uma Issue rotineira (ex.: todo domingo às 05:00) que diz quando ela volta. Um `done` numa Issue com Recorrência não a fecha: registra a Ocorrência num Comment e a adia até o próximo instante da regra. A mesma Issue atravessa todos os ciclos, com Rank, labels e histórico. A Recorrência é ancorada no calendário, nunca na data de conclusão.
+_Avoid_: rotina, repetição, ciclo, intervalo
+
+**Ocorrência**:
+Uma conclusão de uma Issue com Recorrência: o `done` de um ciclo. Fica registrada como Comment; Ocorrências perdidas (a data passou sem `done`) são puladas, não acumuladas, e uma Ocorrência concluída antes da data conta pelo ciclo que estava agendado.
+_Avoid_: instância, execução, repetição
 
 **Comment**:
 Um bloco de texto datado anexado ao fim do corpo da Issue, preservado para sempre (append-only), identificado dentro da Issue por uma âncora estável. Não é campo de frontmatter nem status: uma transição pode carregar um Comment, mas ele é escrito no corpo, na mesma gravação — nenhum metadado guarda o texto.

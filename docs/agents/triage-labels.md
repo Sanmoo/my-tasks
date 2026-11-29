@@ -10,6 +10,17 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 | `ready-for-human`          | `ready-for-human`    | Requires human implementation            |
 | `wontfix`                  | `wontfix`            | Will not be actioned                     |
 
+### `ready-for-agent` has two labels
+
+The AFK-ready role maps to two labels. They differ in **who** picks the issue up, so never choose one blindly:
+
+| Label                     | Who picks it up                                          |
+| ------------------------- | -------------------------------------------------------- |
+| `ready-for-agent`         | An AFK agent the user starts themselves                  |
+| `factory:ready-for-agent` | The autonomous Software Factory, with no human kick-off  |
+
+`factory:ready-for-agent` is the user's explicit choice to hand the issue to the factory. When a skill asks for the AFK-ready label and the user has not said which one, ask before labelling.
+
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
 Edit the right-hand column to match whatever vocabulary you actually use.

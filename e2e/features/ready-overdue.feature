@@ -208,12 +208,12 @@ Feature: Ready and overdue issues
     When I run `mt overdue --vault <vault>`
     Then the exit code is 0
     And stdout matches "(?s)pkm-001.*pkm-003.*pkm-005.*pkm-002.*pkm-008"
-    And stdout contains "pkm-001  expired deferral [expirada 01-01]"
-    And stdout contains "pkm-003  both signals [expirada 01-01]"
+    And stdout contains "pkm-001  expired deferral [expirada 00-01-01]"
+    And stdout contains "pkm-003  both signals [expirada 00-01-01]"
     And stdout does not contain "pkm-003  both signals [deadline"
-    And stdout contains "pkm-005  blocked expired [expirada 01-01]"
-    And stdout contains "pkm-002  passed deadline [deadline 01-01]"
-    And stdout contains "pkm-008  future deferral, passed deadline [deadline 01-01]"
+    And stdout contains "pkm-005  blocked expired [expirada 00-01-01]"
+    And stdout contains "pkm-002  passed deadline [deadline 00-01-01]"
+    And stdout contains "pkm-008  future deferral, passed deadline [deadline 00-01-01]"
     And stdout does not contain "pkm-004"
     And stdout does not contain "pkm-006"
     And stdout does not contain "pkm-007"

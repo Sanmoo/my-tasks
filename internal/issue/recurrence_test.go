@@ -58,6 +58,9 @@ func TestNextOccurrenceRejectsInvalidCronAndDeferredDatetime(t *testing.T) {
 	}{
 		{name: "invalid cron", rule: "not-a-cron"},
 		{name: "six fields", rule: "0 0 5 * * 0"},
+		{name: "timezone prefix", rule: "TZ=America/New_York 0 5 * * *"},
+		{name: "cron timezone prefix", rule: "CRON_TZ=America/New_York 0 5 * * *"},
+		{name: "trimmed timezone prefix", rule: "  TZ=America/New_York 0 5 * * *  "},
 		{name: "unsupported descriptor", rule: "@hourly"},
 		{name: "invalid deferral", rule: "@daily", deferred: "tomorrow"},
 	} {

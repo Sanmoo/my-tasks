@@ -96,7 +96,7 @@ func NewRootCmd() *cobra.Command {
 			// Bare `mt` (no command after extracting @bookmark) lists the
 			// resolved vault's in_progress Issues — strictly `mt list
 			// --status in_progress` (see rootLong for the full behavior).
-			return runList(cmd, false, statusInProgress, nil)
+			return runList(cmd, false, false, statusInProgress, nil)
 		},
 		SilenceErrors: true,
 		SilenceUsage:  true,

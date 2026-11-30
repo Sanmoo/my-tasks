@@ -275,7 +275,7 @@ func TestAvailable(t *testing.T) {
 			want: []string{"free"},
 		},
 		{
-			name: "a claimed Issue with an expired deferral stays unavailable",
+			name:  "a claimed Issue with an expired deferral stays unavailable",
 			items: []issue.Item{claimedBy(item("claimed", "open", nil, "", "2026-08-10T08:00"), "pi-sessao-7")},
 		},
 		{
@@ -565,13 +565,18 @@ func TestOverdueGroups(t *testing.T) {
 }
 
 func TestVisible(t *testing.T) {
+	now := time.Date(2026, 8, 15, 12, 0, 0, 0, time.Local)
 	open := item("open", "open", nil, "", "")
 	progress := item("progress", "in_progress", nil, "", "")
 	done := item("done", "done", nil, "", "")
 	custom := item("custom", "blocked", nil, "", "")
 	futureDeferred := item("future", "open", nil, "", "2026-08-20T08:00")
 	pastDeferred := item("past", "open", nil, "", "2026-08-10T08:00")
+	exactlyNowDeferred := item("now", "open", nil, "", "2026-08-15T12:00")
+	malformedDeferred := item("malformed", "open", nil, "", "not-a-date")
 	doneDeferred := item("doned", "done", nil, "", "2099-01-01T00:00")
+	progressDeferred := item("progressd", "in_progress", nil, "", "2026-08-20T08:00")
+	customDeferred := item("customd", "blocked", nil, "", "2026-08-20T08:00")
 
 	cases := []struct {
 		name string
@@ -593,6 +598,21 @@ func TestVisible(t *testing.T) {
 		{"status in_progress shows only it", progress, list.Options{Status: "in_progress"}, true},
 		{"status in_progress hides open", open, list.Options{Status: "in_progress"}, false},
 		{"status open shows future-deferred", futureDeferred, list.Options{Status: "open"}, true},
+		{"deferred shows future deferral", futureDeferred, list.Options{Deferred: true}, true},
+		{"deferred hides expired deferral", pastDeferred, list.Options{Deferred: true}, false},
+		{"deferred hides deferral exactly at now", exactlyNowDeferred, list.Options{Deferred: true}, false},
+		{"deferred hides missing deferral", open, list.Options{Deferred: true}, false},
+		{"deferred hides malformed deferral", malformedDeferred, list.Options{Deferred: true}, false},
+		{"deferred hides done by default", doneDeferred, list.Options{Deferred: true}, false},
+		{"deferred with all shows done future deferral", doneDeferred, list.Options{Deferred: true, All: true}, true},
+		{"deferred with all still hides un-deferred done", done, list.Options{Deferred: true, All: true}, false},
+		{"deferred with status done shows done", doneDeferred, list.Options{Deferred: true, Status: "done"}, true},
+		{"deferred includes in_progress", progressDeferred, list.Options{Deferred: true}, true},
+		{"deferred includes custom status", customDeferred, list.Options{Deferred: true}, true},
+		{"deferred composes with status", progressDeferred, list.Options{Deferred: true, Status: "in_progress"}, true},
+		{"deferred and mismatched status hide", progressDeferred, list.Options{Deferred: true, Status: "open"}, false},
+		{"deferred composes with matching label", labeled("a", "open", []string{"compras"}, "2026-08-20T08:00"), list.Options{Deferred: true, Labels: []string{"compras"}}, true},
+		{"deferred and mismatched label hide", labeled("a", "open", []string{"saude"}, "2026-08-20T08:00"), list.Options{Deferred: true, Labels: []string{"compras"}}, false},
 		{"label matches", labeled("a", "open", []string{"compras"}, ""), list.Options{Labels: []string{"compras"}}, true},
 		{"label any-match", labeled("a", "open", []string{"saude"}, ""), list.Options{Labels: []string{"compras", "saude"}}, true},
 		{"label mismatch hides", labeled("a", "open", []string{"saude"}, ""), list.Options{Labels: []string{"compras"}}, false},
@@ -600,7 +620,7 @@ func TestVisible(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			if got := list.Visible(c.it, c.opts); got != c.want {
+			if got := list.Visible(c.it, c.opts, now); got != c.want {
 				t.Errorf("Visible(%s) = %t, want %t", c.name, got, c.want)
 			}
 		})

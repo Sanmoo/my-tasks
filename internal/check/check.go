@@ -74,12 +74,12 @@ func NonPositiveRanks(items []issue.Item) []int {
 var allowedFrontmatterFields = map[string]struct{}{
 	"title": {}, "status": {}, "labels": {}, "created_at": {}, "rank": {},
 	"deferred_until": {}, "deadline": {}, "started_at": {}, "completed_at": {},
-	"claimed_by": {}, "blocked_by": {},
+	"claimed_by": {}, "blocked_by": {}, "recur": {},
 }
 
 var optionalFrontmatterFields = map[string]struct{}{
 	"rank": {}, "deferred_until": {}, "deadline": {}, "started_at": {}, "completed_at": {},
-	"claimed_by": {}, "blocked_by": {},
+	"claimed_by": {}, "blocked_by": {}, "recur": {},
 }
 
 // ValidateFrontmatter validates the YAML mapping and schema-specific keys in
@@ -147,6 +147,11 @@ func ValidateItem(item issue.Item, statuses []string) error {
 	if !slices.Contains(statuses, fm.Status) {
 		return fmt.Errorf("status %q for issue %s is not configured (valid: %s)",
 			fm.Status, item.ID, strings.Join(statuses, ", "))
+	}
+	if fm.Recur != "" {
+		if err := issue.ValidateRecurrence(fm.Recur); err != nil {
+			return fmt.Errorf("invalid recur for issue %s: %w", item.ID, err)
+		}
 	}
 	for _, field := range []struct {
 		name     string

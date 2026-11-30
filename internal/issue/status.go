@@ -1,10 +1,11 @@
 package issue
 
-// The status-transition rules of an Issue. They encode the only special
-// behaviors of the spec: done is terminal (stamps completed_at), reopen
-// clears the work timestamps, and pick-next starts an Issue (stamps
-// started_at). Everything else — the free transition of `mt status` — is
-// a bare field write with no timestamps and no state machine.
+// The status-transition rules of an Issue. They encode the special
+// behaviors of the spec: done closes a non-recurring Issue (stamps
+// completed_at), a recurring Occurrence reopens the same Issue for its next
+// cycle, reopen clears the work timestamps, and pick-next starts an Issue
+// (stamps started_at). Everything else — the free transition of `mt status` —
+// is a bare field write with no timestamps and no state machine.
 
 // Done returns i closed: status "done" and completed_at stamped with
 // now. started_at is preserved — done records completion, not a fresh
@@ -23,6 +24,18 @@ func (i Issue) Reopen() Issue {
 	i.Frontmatter.Status = "open"
 	i.Frontmatter.CompletedAt = ""
 	i.Frontmatter.StartedAt = ""
+	i.Frontmatter.ClaimedBy = ""
+	return i
+}
+
+// CompleteOccurrence returns i ready for its next recurring cycle. The
+// recurrence remains configured; the completed cycle's deferral is replaced
+// by next and no closed-work timestamps or active claim carry forward.
+func (i Issue) CompleteOccurrence(next string) Issue {
+	i.Frontmatter.Status = "open"
+	i.Frontmatter.DeferredUntil = next
+	i.Frontmatter.StartedAt = ""
+	i.Frontmatter.CompletedAt = ""
 	i.Frontmatter.ClaimedBy = ""
 	return i
 }

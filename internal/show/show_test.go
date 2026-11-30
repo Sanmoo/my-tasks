@@ -126,6 +126,15 @@ Created: 2026-06-26 18:00
 	}
 }
 
+func TestRenderIncludesRecurMetadata(t *testing.T) {
+	i := minimal()
+	i.Frontmatter.Recur = "@weekly"
+	got := show.Render(i, "pkm-0b4", show.Options{Color: false})
+	if !strings.Contains(got, "Recur: @weekly\n") {
+		t.Errorf("Render() = %q, want a Recur metadata line", got)
+	}
+}
+
 func TestRenderPlainEmptyBody(t *testing.T) {
 	i := minimal()
 	i.Body = ""

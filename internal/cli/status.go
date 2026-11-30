@@ -28,15 +28,15 @@ heading, text and stable anchor — in the same write as the transition, so
 the comment and the transition carry one timestamp. A blank comment is a
 usage error (exit 2).`
 
-// newDoneCmd builds `mt done <id> [comment]` (alias `close`): closes the
-// Issue — status done, completed_at stamped now — appending the trailing
-// comment, when given, in the same write.
+// newDoneCmd builds `mt done <id> [comment]` (alias `close`): closes a
+// non-recurring Issue, or records an Occurrence and schedules the next one.
 func newDoneCmd() *cobra.Command {
-	return &cobra.Command{
+	var stop bool
+	cmd := &cobra.Command{
 		Use:     "done <id> [comment]",
 		Aliases: []string{"close"},
-		Short:   "Close an Issue (stamp completed_at)",
-		Long:    "done closes the Issue: status done and completed_at stamped now.\n\n" + transitionCommentLong,
+		Short:   "Close an Issue or complete its recurring Occurrence",
+		Long:    "done closes a non-recurring Issue. For an Issue with recur, it records an Occurrence and defers the Issue to the next cron time. Use --stop to close a recurring Issue and remove recur.\n\n" + transitionCommentLong,
 		Args: func(cmd *cobra.Command, args []string) error {
 			if len(args) < 1 {
 				return exitcode.Usage(errors.New("done needs an issue ID"))
@@ -49,12 +49,50 @@ func newDoneCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			now := time.Now().Format(issue.NaiveLayout)
-			return runMutation(cmd, args[0], func(i issue.Issue) (issue.Issue, error) {
-				return withTransitionComment(i.Done(now), text, now)
+			now := time.Now()
+			nowText := now.Format(issue.NaiveLayout)
+			target, err := resolveVaultForKey(cmd, args[0])
+			if err != nil {
+				return err
+			}
+			var next string
+			recurring := false
+			mutated, err := mutateIssue(target, args[0], func(i issue.Issue) (issue.Issue, error) {
+				if stop {
+					if i.Frontmatter.Recur == "" {
+						return issue.Issue{}, exitcode.Usage(errors.New("done --stop requires an Issue with recur"))
+					}
+					i.Frontmatter.Recur = ""
+					return withTransitionComment(i.Done(nowText), text, nowText)
+				}
+				if i.Frontmatter.Recur == "" {
+					return withTransitionComment(i.Done(nowText), text, nowText)
+				}
+				next, err = issue.NextOccurrence(i.Frontmatter.Recur, now, i.Frontmatter.DeferredUntil)
+				if err != nil {
+					return issue.Issue{}, err
+				}
+				recurring = true
+				i = i.CompleteOccurrence(next)
+				occurrenceText := fmt.Sprintf("Concluída; próxima ocorrência em %s", next)
+				if text != "" {
+					occurrenceText += "\n" + text
+				}
+				return addComment(i, occurrenceText, nowText)
 			})
+			if err != nil {
+				return fmt.Errorf("mutating issue: %w", err)
+			}
+			if recurring {
+				fmt.Fprintf(cmd.OutOrStdout(), "%s recurs: deferred until %s%s\n", args[0], next, titleSuffix(mutated.Frontmatter.Title))
+				return nil
+			}
+			fmt.Fprintln(cmd.OutOrStdout(), transitionLine(args[0], mutated))
+			return nil
 		},
 	}
+	cmd.Flags().BoolVar(&stop, "stop", false, "close the Issue and remove its recur rule")
+	return cmd
 }
 
 // newReopenCmd builds `mt reopen <id> [comment]`: back to open, clearing
@@ -136,9 +174,9 @@ func withTransitionComment(i issue.Issue, text, now string) (issue.Issue, error)
 	return addComment(i, text, now)
 }
 
-// runMutation is the shared body of done and reopen: resolve the vault
-// from the key, then apply the mutation to the Issue. Resolution errors
-// already name the failing step, so they propagate unwrapped.
+// runMutation resolves the vault from the key, then applies a generic
+// status mutation. Resolution errors already name the failing step, so
+// they propagate unwrapped; done has its own path for recurrence output.
 func runMutation(cmd *cobra.Command, id string, mutate func(issue.Issue) (issue.Issue, error)) error {
 	t, err := resolveVaultForKey(cmd, id)
 	if err != nil {
@@ -152,7 +190,7 @@ func runMutation(cmd *cobra.Command, id string, mutate func(issue.Issue) (issue.
 
 // applyMutation applies and persists a mutation, then prints the new
 // status — with the Issue's title when it has one. It is the shared
-// tail of done, reopen, status and pick-next.
+// tail of reopen, status and pick-next.
 func applyMutation(cmd *cobra.Command, t vaultTarget, id string, mutate func(issue.Issue) (issue.Issue, error)) error {
 	i, err := mutateIssue(t, id, mutate)
 	if err != nil {

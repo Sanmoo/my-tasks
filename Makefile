@@ -1,5 +1,13 @@
 GO ?= go
 
+export GOTOOLCHAIN ?= auto
+
+ifeq ($(HOME),)
+export HOME := $(or $(TMPDIR),/tmp)/my-tasks-home
+endif
+
+export PATH := $(shell go env GOPATH)/bin:$(PATH)
+
 # Packages of pure logic (Seam 2): black-box unit tested, with a per-package
 # coverage gate and mutation testing. Command wiring is covered by e2e
 # behavior instead and stays out of these gates. Add new pure-logic

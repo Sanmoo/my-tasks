@@ -1,5 +1,16 @@
 GO ?= go
 
+export GOTOOLCHAIN ?= auto
+
+# The Factory shell has no HOME. Keep fallback caches local to the checkout;
+# existing developer environment settings take precedence.
+ifeq ($(HOME),)
+export HOME := $(CURDIR)/.cache/home
+export GOPATH ?= $(CURDIR)/.cache/go
+export GOMODCACHE ?= $(GOPATH)/pkg/mod
+export GOCACHE ?= $(CURDIR)/.cache/go-build
+endif
+
 # Packages of pure logic (Seam 2): black-box unit tested, with a per-package
 # coverage gate and mutation testing. Command wiring is covered by e2e
 # behavior instead and stays out of these gates. Add new pure-logic
@@ -37,4 +48,4 @@ coverage-gate:
 .SILENT: mutate
 
 mutate:
-	$(foreach pkg,$(PURE_PACKAGES),gremlins unleash $(pkg) || exit 1;)
+	$(foreach pkg,$(PURE_PACKAGES),PATH="$(shell $(GO) env GOPATH)/bin:$(PATH)" gremlins unleash $(pkg) || exit 1;)

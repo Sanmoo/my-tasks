@@ -10,3 +10,6 @@ apk:
     version: 1.25.10-r0
   - name: make
     version: 4.4.1-r3
+  # `script` (util-linux) drives the terminal scenarios of `go test ./e2e`; Alpine ships it in util-linux-misc.
+  - name: util-linux-misc
+    version: 2.41.6-r1

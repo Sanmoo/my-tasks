@@ -129,27 +129,37 @@ func DeferralExpired(deferredUntil string, now time.Time) bool {
 	return ok && !t.After(now)
 }
 
-// ExpiredSuffix returns the "[expirada MM-DD]" marker for a
-// deferred_until datetime whose time has arrived relative to now. It
-// returns "" when deferredUntil is empty, still in the future, or
-// malformed.
+// suffixDateLayout selects the compact date layout for the local calendar
+// year, or includes a two-digit year when date is in another year.
+func suffixDateLayout(date, now time.Time) string {
+	if date.Year() == now.In(time.Local).Year() {
+		return "01-02"
+	}
+	return "06-01-02"
+}
+
+// ExpiredSuffix returns the "[expirada MM-DD]" marker when deferredUntil
+// is in the current local calendar year, or "[expirada YY-MM-DD]" when
+// it is in another year. It returns "" when deferredUntil is empty, still
+// in the future, or malformed.
 func ExpiredSuffix(deferredUntil string, now time.Time) string {
 	t, ok := parseNaive(deferredUntil)
 	if !ok || t.After(now) {
 		return ""
 	}
-	return "[expirada " + t.Format("01-02") + "]"
+	return "[expirada " + t.Format(suffixDateLayout(t, now)) + "]"
 }
 
-// DeadlineSuffix returns the "[deadline MM-DD]" marker for a deadline
-// that has passed relative to now. It returns "" when deadline is empty,
-// not yet passed, or malformed.
+// DeadlineSuffix returns the "[deadline MM-DD]" marker when deadline is
+// in the current local calendar year, or "[deadline YY-MM-DD]" when it is
+// in another year. It returns "" when deadline is empty, not yet passed,
+// or malformed.
 func DeadlineSuffix(deadline string, now time.Time) string {
 	t, ok := parseNaive(deadline)
 	if !ok || !t.Before(now) {
 		return ""
 	}
-	return "[deadline " + t.Format("01-02") + "]"
+	return "[deadline " + t.Format(suffixDateLayout(t, now)) + "]"
 }
 
 // OverdueGroups partitions items into the two groups of the overdue
@@ -173,15 +183,16 @@ func OverdueGroups(items []issue.Item, now time.Time) (expired, late []issue.Ite
 	return expired, late
 }
 
-// DeferSuffix returns the "[defer MM-DD HH:MM]" marker for a
-// deferred_until datetime in the future relative to now. It returns ""
-// when deferredUntil is empty, not in the future, or malformed.
+// DeferSuffix returns the "[defer MM-DD HH:MM]" marker when deferredUntil
+// is in the current local calendar year, or "[defer YY-MM-DD HH:MM]" when
+// it is in another year. It returns "" when deferredUntil is empty, not in
+// the future, or malformed.
 func DeferSuffix(deferredUntil string, now time.Time) string {
 	t, ok := parseNaive(deferredUntil)
 	if !ok || !t.After(now) {
 		return ""
 	}
-	return "[defer " + t.Format("01-02 15:04") + "]"
+	return "[defer " + t.Format(suffixDateLayout(t, now)+" 15:04") + "]"
 }
 
 // ClaimSuffix returns the "[claimed]" marker for an Issue with an active

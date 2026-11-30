@@ -361,7 +361,8 @@ exit 1. Status personalizados nunca aparecem no `mt` bare — a equivalência
 `mt --status ...` é erro de uso (exit 2).
 
 Apenas Issues `done` ficam ocultas por padrão; adiadas para o futuro ficam
-visíveis, com sufixo `[defer MM-DD HH:MM]`. Issues bloqueadas (algum ID de
+visíveis, com sufixo `[defer MM-DD HH:MM]` no ano civil local corrente, ou
+`[defer YY-MM-DD HH:MM]` nos demais anos. Issues bloqueadas (algum ID de
 `blocked_by` não está `done`) ficam visíveis com sufixo `[blocked]` — os dois
 sufixos aparecem juntos quando a Issue é adiada e bloqueada. Flags:
 
@@ -390,8 +391,10 @@ e `?` para status customizados.
   de `list`;
 - `overdue` — o comando de **atenção temporal**: primeiro as Issues com
   Deferral expirada (sufixo `[expirada MM-DD]`), depois as Issues não-`done`
-  com `deadline` no passado (sufixo `[deadline MM-DD]`). Cada grupo segue a
-  ordem de prioridade de `list`; uma Issue com os dois sinais aparece uma
+  com `deadline` no passado (sufixo `[deadline MM-DD]`). Os três sufixos usam
+  `MM-DD` no ano civil local corrente e `YY-MM-DD` nos demais anos; `[defer]`
+  mantém `HH:MM` e os outros dois não exibem hora. Cada grupo segue a ordem
+  de prioridade de `list`; uma Issue com os dois sinais aparece uma
   única vez, no grupo das expiradas. Issues `done` ficam de fora; Issues
   blocked aparecem mesmo assim. O Deadline é informativo: não bloqueia nada,
   só aparece aqui.

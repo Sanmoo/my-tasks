@@ -32,10 +32,11 @@ func newReadyCmd() *cobra.Command {
 }
 
 // newOverdueCmd builds `mt overdue`, the vault's temporal-attention
-// command: expired deferrals first (marked [expirada MM-DD]), then
-// passed deadlines (marked [deadline MM-DD]), each group in the vault's
-// priority order. Temporal attention is not availability (ADR-0006), so
-// the two-group output has its own runner.
+// command: expired deferrals first (marked [expirada MM-DD] or
+// [expirada YY-MM-DD]), then passed deadlines (marked [deadline MM-DD] or
+// [deadline YY-MM-DD]), each group in the vault's priority order. Temporal
+// attention is not availability (ADR-0006), so the two-group output has
+// its own runner.
 func newOverdueCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "overdue",

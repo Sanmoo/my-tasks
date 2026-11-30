@@ -275,7 +275,7 @@ func TestAvailable(t *testing.T) {
 			want: []string{"free"},
 		},
 		{
-			name: "a claimed Issue with an expired deferral stays unavailable",
+			name:  "a claimed Issue with an expired deferral stays unavailable",
 			items: []issue.Item{claimedBy(item("claimed", "open", nil, "", "2026-08-10T08:00"), "pi-sessao-7")},
 		},
 		{
@@ -370,7 +370,7 @@ func TestDeferSuffix(t *testing.T) {
 		{"past has no suffix", "2026-08-10T08:00", ""},
 		{"exactly now has no suffix", "2026-08-15T12:00", ""},
 		{"future gets a defer suffix", "2026-08-20T08:00", "[defer 08-20 08:00]"},
-		{"future suffix zero-pads month day hour minute", "2027-03-05T04:06", "[defer 03-05 04:06]"},
+		{"future in another year includes year and zero-pads date/time", "2027-03-05T04:06", "[defer 27-03-05 04:06]"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -378,6 +378,14 @@ func TestDeferSuffix(t *testing.T) {
 				t.Errorf("DeferSuffix(%q, now) = %q, want %q", c.deferred, got, c.want)
 			}
 		})
+	}
+}
+
+func TestDeferSuffixIncludesYearAcrossNewYear(t *testing.T) {
+	now := time.Date(2026, 12, 30, 12, 0, 0, 0, time.Local)
+	got := list.DeferSuffix("2027-01-02T08:09", now)
+	if want := "[defer 27-01-02 08:09]"; got != want {
+		t.Errorf("DeferSuffix across New Year = %q, want %q", got, want)
 	}
 }
 
@@ -416,6 +424,7 @@ func TestExpiredSuffix(t *testing.T) {
 		{"exactly now gets an expired suffix", "2026-08-15T12:00", "[expirada 08-15]"},
 		{"past gets an expired suffix", "2026-08-10T08:00", "[expirada 08-10]"},
 		{"suffix zero-pads month and day", "2026-03-05T04:06", "[expirada 03-05]"},
+		{"prior year includes two-digit year", "2025-12-01T04:06", "[expirada 25-12-01]"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -439,6 +448,7 @@ func TestDeadlineSuffix(t *testing.T) {
 		{"exactly now has no suffix", "2026-08-15T12:00", ""},
 		{"past gets a deadline suffix", "2026-08-10T08:00", "[deadline 08-10]"},
 		{"suffix zero-pads month and day", "2026-03-05T04:06", "[deadline 03-05]"},
+		{"prior year includes two-digit year", "2025-12-01T04:06", "[deadline 25-12-01]"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

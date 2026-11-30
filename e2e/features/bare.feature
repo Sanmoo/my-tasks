@@ -128,7 +128,7 @@ Feature: Bare mt lists in_progress
       """
     When I run `mt --vault <vault>`
     Then the exit code is 0
-    And stdout contains "pkm-001  deferred progress [defer 06-15 14:30]"
+    And stdout contains "pkm-001  deferred progress [defer 99-06-15 14:30]"
     And stdout contains "pkm-002  blocked progress [blocked]"
     And stdout does not contain "pkm-003"
     And stderr contains "Warning: duplicate rank: 1"

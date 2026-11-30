@@ -60,7 +60,7 @@ Feature: Recurring Issues
     When I run `mt list --vault <vault>`
     Then the exit code is 0
     And stdout contains "pkm-001"
-    And stdout contains "[defer 01-02 00:00]"
+    And stdout contains "[defer 99-01-02 00:00]"
     And stdout does not contain "[recur]"
     When I run `mt ready --vault <vault>`
     Then the exit code is 0

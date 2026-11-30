@@ -143,6 +143,9 @@ func Render(i issue.Issue, id string, opts Options) string {
 	if fm.DeferredUntil != "" {
 		meta(&b, "Deferred until", displayTime(fm.DeferredUntil), opts.Color, dark)
 	}
+	if fm.Recur != "" {
+		meta(&b, "Recur", fm.Recur, opts.Color, dark)
+	}
 	if fm.Deadline != "" {
 		meta(&b, "Deadline", displayTime(fm.Deadline), opts.Color, dark)
 	}

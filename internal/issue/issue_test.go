@@ -53,6 +53,34 @@ func TestRenderMatchesSpecExample(t *testing.T) {
 	}
 }
 
+func TestRenderQuotesRecurAndParseRestoresIt(t *testing.T) {
+	for _, rule := range []string{"@daily", "* * * * *"} {
+		t.Run(rule, func(t *testing.T) {
+			item := issue.Issue{
+				Frontmatter: issue.Frontmatter{
+					Title: "Buy milk", Status: "open", Labels: []string{},
+					CreatedAt: "2026-08-15T09:30", Recur: rule,
+				},
+				Body: issue.DefaultBody,
+			}
+			got, err := issue.Render(item)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(string(got), `recur: "`+rule+`"`) {
+				t.Errorf("Render() = %q, want recur %q double-quoted", got, rule)
+			}
+			parsed, err := issue.Parse(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if parsed.Frontmatter.Recur != rule {
+				t.Errorf("Parse().Recur = %q, want %q", parsed.Frontmatter.Recur, rule)
+			}
+		})
+	}
+}
+
 func TestRenderOmitsOptionalFieldsWhenUnset(t *testing.T) {
 	i := issue.Issue{
 		Frontmatter: issue.Frontmatter{
@@ -68,7 +96,7 @@ func TestRenderOmitsOptionalFieldsWhenUnset(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(got)
-	for _, absent := range []string{"rank:", "deferred_until:", "deadline:", "started_at:", "completed_at:", "id:", "updated_at:"} {
+	for _, absent := range []string{"rank:", "deferred_until:", "recur:", "deadline:", "started_at:", "completed_at:", "id:", "updated_at:"} {
 		if strings.Contains(s, absent) {
 			t.Errorf("Render = %q contains %q, want it omitted", s, absent)
 		}
@@ -207,6 +235,14 @@ func TestParseEmptyFails(t *testing.T) {
 func TestParseUnclosedFrontmatterFails(t *testing.T) {
 	if _, err := issue.Parse([]byte("---\ntitle: t\n")); err == nil {
 		t.Fatal("Parse(unclosed frontmatter) = nil error, want failure")
+	}
+}
+
+func TestParseUnquotedWildcardRecurSuggestsQuotes(t *testing.T) {
+	data := []byte("---\ntitle: t\nstatus: open\nlabels: []\ncreated_at: 2026-08-15T09:30\nrecur: * * * * *\n---\n")
+	_, err := issue.Parse(data)
+	if err == nil || !strings.Contains(err.Error(), "quote recur") {
+		t.Errorf("Parse(unquoted wildcard recur) error = %v, want a quote suggestion", err)
 	}
 }
 

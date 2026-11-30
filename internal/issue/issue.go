@@ -21,7 +21,7 @@ const NaiveLayout = "2006-01-02T15:04"
 // is the canonical order on disk; keep it in sync with the spec schema.
 //
 // Always present: title, status, labels, created_at. Present only when
-// they have a value: rank, deferred_until, deadline, started_at,
+// they have a value: rank, deferred_until, recur, deadline, started_at,
 // completed_at, claimed_by, blocked_by. There is no id (the file name is the
 // authority) and no updated_at (Git and mtime track that).
 type Frontmatter struct {
@@ -32,11 +32,30 @@ type Frontmatter struct {
 
 	Rank          *int     `yaml:"rank,omitempty"`
 	DeferredUntil string   `yaml:"deferred_until,omitempty"`
+	Recur         string   `yaml:"recur,omitempty"`
 	Deadline      string   `yaml:"deadline,omitempty"`
 	StartedAt     string   `yaml:"started_at,omitempty"`
 	CompletedAt   string   `yaml:"completed_at,omitempty"`
 	ClaimedBy     string   `yaml:"claimed_by,omitempty"`
 	BlockedBy     []string `yaml:"blocked_by,flow,omitempty"`
+}
+
+// MarshalYAML keeps the frontmatter's declared field order while ensuring
+// recur is always a double-quoted YAML string, including expressions that
+// YAML would otherwise accept as plain scalars.
+func (fm Frontmatter) MarshalYAML() (any, error) {
+	type plainFrontmatter Frontmatter
+	var document yaml.Node
+	if err := document.Encode(plainFrontmatter(fm)); err != nil {
+		return nil, err
+	}
+	for i := 0; i+1 < len(document.Content); i += 2 {
+		if document.Content[i].Value == "recur" {
+			document.Content[i+1].Style = yaml.DoubleQuotedStyle
+			break
+		}
+	}
+	return &document, nil
 }
 
 // Issue is one unit of work: the frontmatter plus the Markdown body
@@ -92,9 +111,25 @@ func Parse(data []byte) (Issue, error) {
 	if !ok {
 		return Issue{}, errors.New("frontmatter is not closed with a --- delimiter")
 	}
+	frontmatter := strings.Join(lines[1:end], "\n")
 	var fm Frontmatter
-	if err := yaml.Unmarshal([]byte(strings.Join(lines[1:end], "\n")), &fm); err != nil {
+	if err := yaml.Unmarshal([]byte(frontmatter), &fm); err != nil {
+		if hasUnquotedWildcardRecur(frontmatter) {
+			return Issue{}, fmt.Errorf("parsing frontmatter: %w; quote recur in double quotes, for example recur: \"* * * * *\"", err)
+		}
 		return Issue{}, fmt.Errorf("parsing frontmatter: %w", err)
 	}
 	return Issue{Frontmatter: fm, Body: strings.Join(lines[end+1:], "\n")}, nil
+}
+
+// hasUnquotedWildcardRecur detects cron rules whose leading YAML alias marker
+// makes the frontmatter invalid before the Issue can be read.
+func hasUnquotedWildcardRecur(frontmatter string) bool {
+	for _, line := range strings.Split(frontmatter, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "recur:") && strings.HasPrefix(strings.TrimSpace(strings.TrimPrefix(line, "recur:")), "*") {
+			return true
+		}
+	}
+	return false
 }

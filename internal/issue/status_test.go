@@ -59,6 +59,32 @@ func TestDoneRendersCompletedAt(t *testing.T) {
 	}
 }
 
+func TestCompleteOccurrenceKeepsIssueOpenAndSchedulesNext(t *testing.T) {
+	i := populated()
+	i.Frontmatter.Recur = "@weekly"
+	i.Frontmatter.ClaimedBy = "session-7"
+	got := i.CompleteOccurrence("2026-08-23T05:00")
+
+	if got.Frontmatter.Status != "open" || got.Frontmatter.DeferredUntil != "2026-08-23T05:00" {
+		t.Errorf("CompleteOccurrence() status/deferred_until = %q/%q", got.Frontmatter.Status, got.Frontmatter.DeferredUntil)
+	}
+	for _, field := range []struct{ name, value string }{
+		{"started_at", got.Frontmatter.StartedAt},
+		{"completed_at", got.Frontmatter.CompletedAt},
+		{"claimed_by", got.Frontmatter.ClaimedBy},
+	} {
+		if field.value != "" {
+			t.Errorf("CompleteOccurrence() %s = %q, want cleared", field.name, field.value)
+		}
+	}
+	if got.Frontmatter.Recur != "@weekly" || got.Frontmatter.Rank == nil || *got.Frontmatter.Rank != 2 || got.Frontmatter.Labels[0] != "a" {
+		t.Errorf("CompleteOccurrence() changed recurring Issue metadata: %+v", got.Frontmatter)
+	}
+	if i.Frontmatter.Status != "in_progress" || i.Frontmatter.DeferredUntil != "2026-08-20T08:00" {
+		t.Errorf("CompleteOccurrence() mutated the receiver: %+v", i.Frontmatter)
+	}
+}
+
 func TestReopenClearsTimestampsAndSetsOpen(t *testing.T) {
 	i := populated()
 	got := i.Reopen()

@@ -113,6 +113,7 @@ func TestRenderFieldOrderIsStable(t *testing.T) {
 			CreatedAt:     "2026-08-15T09:30",
 			Rank:          &r,
 			DeferredUntil: "2026-08-20T08:00",
+			Recur:         "0 5 * * *",
 			Deadline:      "2026-08-22T18:00",
 			StartedAt:     "2026-08-21T09:00",
 			CompletedAt:   "2026-08-22T10:00",
@@ -123,7 +124,7 @@ func TestRenderFieldOrderIsStable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	order := []string{"title:", "status:", "labels:", "created_at:", "rank:", "deferred_until:", "deadline:", "started_at:", "completed_at:"}
+	order := []string{"title:", "status:", "labels:", "created_at:", "rank:", "deferred_until:", "recur:", "deadline:", "started_at:", "completed_at:"}
 	s := string(got)
 	prev := -1
 	for _, key := range order {

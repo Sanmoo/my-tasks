@@ -12,6 +12,12 @@ import (
 // supported descriptors. Seconds, years and other cron descriptors are
 // deliberately excluded: a Recorrência is stored as a standard calendar rule.
 func parseRecurrence(rule string) (cron.Schedule, error) {
+	// Recurrence is a naive local-time rule, so reject cron's time-zone prefixes.
+	trimmed := strings.TrimSpace(rule)
+	if strings.HasPrefix(trimmed, "TZ=") || strings.HasPrefix(trimmed, "CRON_TZ=") {
+		return nil, fmt.Errorf("invalid recur expression %q: timezone prefixes are not supported", rule)
+	}
+
 	expression := rule
 	switch rule {
 	case "@daily":

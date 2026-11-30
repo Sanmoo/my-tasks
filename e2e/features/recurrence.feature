@@ -245,6 +245,26 @@ Feature: Recurring Issues
     And stderr contains "invalid recur"
     And stderr contains "pkm-001"
 
+  Scenario: check rejects a timezone-prefixed recurrence rule
+    Given the file "<vault>/issues/pkm-001.md" is written with:
+      """
+      ---
+      title: routine
+      status: open
+      labels: []
+      created_at: 2026-01-01T10:00
+      recur: "TZ=America/New_York 0 5 * * *"
+      ---
+
+      ## Description
+      ## Notes
+      ## Comments
+      """
+    When I run `mt check --vault <vault>`
+    Then the exit code is 1
+    And stderr contains "invalid recur"
+    And stderr contains "pkm-001"
+
   Scenario: check suggests quoting an unquoted wildcard recurrence
     Given the file "<vault>/issues/pkm-001.md" is written with:
       """

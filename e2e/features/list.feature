@@ -4,7 +4,8 @@ Feature: List issues
   (lowest rank first), then the Backlog by created_at, then ID — with a
   status glyph per line. Only done issues are hidden by default (--all
   shows them too); future-deferred issues are always shown, marked with
-  a [defer MM-DD HH:MM] suffix; --status and --label narrow the view, and
+  [defer MM-DD HH:MM] in the current local calendar year and [defer
+  YY-MM-DD HH:MM] otherwise; --status and --label narrow the view, and
   so does --deferred, which keeps only the future-deferred issues; a
   duplicate rank prints a warning to stderr. The ordering comparator is
   decision-dense pure logic covered at Seam 2 (internal/list); these
@@ -210,11 +211,11 @@ Feature: List issues
     When I run `mt list --vault <vault>`
     Then the exit code is 0
     And stdout contains "pkm-001"
-    And stdout contains "pkm-002  deferred future [defer 06-15 14:30]"
+    And stdout contains "pkm-002  deferred future [defer 99-06-15 14:30]"
     And stdout contains "pkm-003"
     When I run `mt list --vault <vault> --all`
     Then the exit code is 0
-    And stdout contains "pkm-002  deferred future [defer 06-15 14:30]"
+    And stdout contains "pkm-002  deferred future [defer 99-06-15 14:30]"
     And stdout does not contain "pkm-003  deferred past [defer"
 
   Scenario: list filters by status
@@ -438,7 +439,7 @@ Feature: List issues
       """
     When I run `mt list --vault <vault> --deferred`
     Then the exit code is 0
-    And stdout matches "(?s)◐ pkm-004  deferred rank one \[defer 12-31 23:59\].*○ pkm-002  deferred rank two \[defer 06-15 14:30\].*\? pkm-007  deferred custom status \[defer 03-04 07:30\].*○ pkm-003  deferred backlog \[defer 01-02 09:00\].*○ pkm-009  deferred and blocked \[defer 04-05 06:00\] \[blocked\]"
+    And stdout matches "(?s)◐ pkm-004  deferred rank one \[defer 99-12-31 23:59\].*○ pkm-002  deferred rank two \[defer 99-06-15 14:30\].*\? pkm-007  deferred custom status \[defer 99-03-04 07:30\].*○ pkm-003  deferred backlog \[defer 99-01-02 09:00\].*○ pkm-009  deferred and blocked \[defer 99-04-05 06:00\] \[blocked\]"
     And stdout does not contain "pkm-001"
     And stdout does not contain "pkm-005"
     And stdout does not contain "pkm-006"
@@ -526,17 +527,17 @@ Feature: List issues
     And stdout contains "pkm-001"
     And stdout contains "pkm-002"
     And stdout contains "pkm-003"
-    And stdout contains "● pkm-004  compras done [defer 05-04 10:00]"
+    And stdout contains "● pkm-004  compras done [defer 99-05-04 10:00]"
     And stdout does not contain "pkm-005"
     When I run `mt list --vault <vault> --deferred --status done`
     Then the exit code is 0
-    And stdout contains "● pkm-004  compras done [defer 05-04 10:00]"
+    And stdout contains "● pkm-004  compras done [defer 99-05-04 10:00]"
     And stdout does not contain "pkm-001"
     And stdout does not contain "pkm-002"
     And stdout does not contain "pkm-003"
     When I run `mt list --vault <vault> --deferred --status in_progress`
     Then the exit code is 0
-    And stdout contains "◐ pkm-003  compras in progress [defer 05-03 10:00]"
+    And stdout contains "◐ pkm-003  compras in progress [defer 99-05-03 10:00]"
     And stdout does not contain "pkm-001"
     And stdout does not contain "pkm-002"
     And stdout does not contain "pkm-004"
@@ -626,7 +627,7 @@ Feature: List issues
     When I run `mt list --vault <vault> --deferred`
     Then the exit code is 0
     And stderr contains "Warning: duplicate rank: 1"
-    And stdout contains "pkm-003  deferred [defer 06-15 14:30]"
+    And stdout contains "pkm-003  deferred [defer 99-06-15 14:30]"
     And stdout does not contain "pkm-001"
     And stdout does not contain "pkm-002"
 
@@ -662,7 +663,7 @@ Feature: List issues
     Then the exit code is 0
     When I run `mt list @pkm --deferred`
     Then the exit code is 0
-    And stdout contains "pkm-002  deferred [defer 06-15 14:30]"
+    And stdout contains "pkm-002  deferred [defer 99-06-15 14:30]"
     And stdout does not contain "pkm-001"
 
   Scenario: the list help describes --deferred

@@ -97,11 +97,11 @@ Feature: Defer issues
     When I run `mt list --vault <vault>`
     Then the exit code is 0
     And stdout contains "pkm-001"
-    And stdout contains "pkm-002  later [defer 01-01 00:00]"
+    And stdout contains "pkm-002  later [defer 99-01-01 00:00]"
     When I run `mt list --vault <vault> --all`
     Then the exit code is 0
     And stdout contains "pkm-001"
-    And stdout contains "pkm-002  later [defer 01-01 00:00]"
+    And stdout contains "pkm-002  later [defer 99-01-01 00:00]"
 
   Scenario: defer rejects a malformed time
     When I run `mt create --vault <vault> t`

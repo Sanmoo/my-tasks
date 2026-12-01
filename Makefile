@@ -2,8 +2,14 @@ GO ?= go
 
 export GOTOOLCHAIN ?= auto
 
+# The Factory shell has no HOME. Keep fallback caches local to the checkout;
+# existing developer environment settings take precedence.
 ifeq ($(HOME),)
-export HOME := $(or $(TMPDIR),/tmp)/my-tasks-home
+FACTORY_HOMELESS := 1
+export HOME := $(CURDIR)/.cache/home
+export GOPATH ?= $(CURDIR)/.cache/go
+export GOMODCACHE ?= $(GOPATH)/pkg/mod
+export GOCACHE ?= $(CURDIR)/.cache/go-build
 endif
 
 # Packages of pure logic (Seam 2): black-box unit tested, with a per-package
@@ -42,5 +48,19 @@ coverage-gate:
 # invocation per package (each with its own failure gate).
 .SILENT: mutate
 
+# Gremlins snapshots the module tree without honoring .gitignore. Keep the
+# local Go caches out of those copies, then restore the same cache directory.
 mutate:
+ifeq ($(FACTORY_HOMELESS),1)
+	@set -eu; \
+	cache_tmp=; \
+	if [ -d .cache ] && [ ! -L .cache ]; then \
+		cache_tmp=$$(mktemp -d "$${TMPDIR:-/tmp}/mt-cache.XXXXXX"); \
+		trap 'rm -f .cache; if [ -n "$$cache_tmp" ] && [ -d "$$cache_tmp/cache" ]; then mv "$$cache_tmp/cache" .cache; rmdir "$$cache_tmp"; fi' EXIT; \
+		mv .cache "$$cache_tmp/cache"; \
+		ln -s "$$cache_tmp/cache" .cache; \
+	fi; \
 	$(foreach pkg,$(PURE_PACKAGES),PATH="$(shell $(GO) env GOPATH)/bin:$(PATH)" gremlins unleash $(pkg) || exit 1;)
+else
+	$(foreach pkg,$(PURE_PACKAGES),PATH="$(shell $(GO) env GOPATH)/bin:$(PATH)" gremlins unleash $(pkg) || exit 1;)
+endif

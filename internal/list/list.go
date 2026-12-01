@@ -230,12 +230,13 @@ func FormatLine(item issue.Item) string {
 
 // Options selects the issues a list view shows.
 //
-// All reveals done issues; without it, done issues are hidden. A future
-// deferral never hides an issue: the [defer ...] suffix marks it.
+// All reveals done issues; without it, done issues are hidden. Deferred
+// narrows the view to issues whose deferred_until is in the future.
 type Options struct {
-	// All reveals done issues (future-deferred issues are always
-	// shown, marked with DeferSuffix).
+	// All reveals done issues.
 	All bool
+	// Deferred narrows the view to issues with a future deferred_until.
+	Deferred bool
 	// Status narrows to a single status when non-empty. An explicit
 	// Status overrides the default hiding of done: --status done shows
 	// done issues even without All.
@@ -245,12 +246,11 @@ type Options struct {
 	Labels []string
 }
 
-// Visible reports whether item appears in a list view under opts. done
-// issues are hidden unless opts.All or an explicit opts.Status asks for
-// them; a future deferral does not hide an issue (the [defer ...]
-// suffix signals its unavailability); opts.Labels narrow the view to
-// issues carrying at least one of the labels.
-func Visible(item issue.Item, opts Options) bool {
+// Visible reports whether item appears in a list view under opts at now.
+// done issues are hidden unless opts.All or an explicit opts.Status asks
+// for them; opts.Deferred narrows the view to future deferrals; opts.Labels
+// narrow the view to issues carrying at least one of the labels.
+func Visible(item issue.Item, opts Options, now time.Time) bool {
 	fm := item.Issue.Frontmatter
 	if opts.Status != "" {
 		if fm.Status != opts.Status {
@@ -260,6 +260,9 @@ func Visible(item issue.Item, opts Options) bool {
 		return false
 	}
 	if len(opts.Labels) > 0 && !hasAnyLabel(fm.Labels, opts.Labels) {
+		return false
+	}
+	if opts.Deferred && !IsFutureDeferred(fm.DeferredUntil, now) {
 		return false
 	}
 	return true

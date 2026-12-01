@@ -11,6 +11,7 @@ go.work
 go.work.sum
 
 # Caches de ferramentas
+.cache/
 .pi/
 .pi-lens/
 .ruff_cache/

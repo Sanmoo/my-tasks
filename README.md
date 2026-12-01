@@ -366,6 +366,7 @@ visíveis, com sufixo `[defer MM-DD HH:MM]`. Issues bloqueadas (algum ID de
 sufixos aparecem juntos quando a Issue é adiada e bloqueada. Flags:
 
 - `--all` — mostra também `done`;
+- `--deferred` — mostra só Issues com Deferral futura (`now < deferred_until`);
 - `--status <s>` — filtra por status;
 - `--label <l>` — filtra por label, repetível.
 

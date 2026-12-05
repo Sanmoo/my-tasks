@@ -367,7 +367,17 @@ sufixos aparecem juntos quando a Issue é adiada e bloqueada. Flags:
 
 - `--all` — mostra também `done`;
 - `--status <s>` — filtra por status;
-- `--label <l>` — filtra por label, repetível.
+- `--label <l>` — filtra por label, repetível;
+- `--deferred` — só as Issues com Deferral futura (`now < deferred_until`),
+  na mesma Fila e com a mesma linha e os mesmos sufixos: a vista para revisar
+  as datas. É mais um estreitamento — `done` só aparece com `--all` ou
+  `--status done`. Deferral expirada (é do `mt overdue`), ausente ou
+  malformada fica de fora.
+
+```sh
+mt list --deferred                  # as Deferrais futuras, para revisá-las
+mt list --deferred --label compras  # só as de uma área
+```
 
 Rank duplicado (edição manual) gera `Warning: duplicate rank: 1` no stderr,
 antes da listagem. Os glyphs são `○` (open), `◐` (in_progress), `●` (done)

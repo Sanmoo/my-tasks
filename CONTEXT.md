@@ -57,6 +57,10 @@ _Avoid_: posição (posição é o argumento explícito de `mt rank <id> <n>`)
 Data e hora a partir da qual uma issue fica disponível. Antes disso, a issue permanece `open` e continua **visível**, mas é **indisponível** para `pick-next` e `ready`. Quando `now >= deferred_until`, a Deferral está expirada e a issue volta a ficar disponível por conta própria.
 _Avoid_: snooze, adiamento, defer-como-status
 
+**Deferral futura**:
+Uma Deferred until cuja data/hora ainda não chegou (`now < deferred_until`) — o espelho da Deferral expirada. A Issue com Deferral futura é indisponível mas visível, marcada com `[defer …]`; é o alvo de `mt list --deferred`. Uma Deferred until malformada não é Deferral futura.
+_Avoid_: adiada, adiamento, snoozed
+
 **Deferral expirada**:
 Uma Deferred until cuja data/hora chegou (`now >= deferred_until`). É o sinal primário de `mt overdue` e o alvo do `mt undefer` em lote — o lembrete que o usuário agendou chegou, e `undefer` arquiva o lembrete limpando o campo.
 _Avoid_: vencida, acordou, lembrete-como-estado

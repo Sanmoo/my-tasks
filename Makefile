@@ -34,7 +34,9 @@ coverage-gate:
 # gate). The config file is auto-discovered from the module root.
 # `gremlins unleash` accepts a single package path, so expand one
 # invocation per package (each with its own failure gate).
+# `go install` puts gremlins in $(go env GOPATH)/bin, which may be off PATH
+# (the Software Factory guest has a fixed PATH), so look there too.
 .SILENT: mutate
 
 mutate:
-	$(foreach pkg,$(PURE_PACKAGES),gremlins unleash $(pkg) || exit 1;)
+	export PATH="$$PATH:$$(go env GOPATH)/bin"; $(foreach pkg,$(PURE_PACKAGES),gremlins unleash $(pkg) || exit 1;)

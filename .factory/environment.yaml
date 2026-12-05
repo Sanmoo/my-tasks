@@ -3,7 +3,8 @@
 # when an exact version here leaves the mirror, new preparations are refused until it is updated.
 # go.mod requires Go 1.26.3; Alpine v3.23 ships 1.25.10 with GOTOOLCHAIN=local. Run go commands with GOTOOLCHAIN=auto so the go command
 # downloads the toolchain go.mod asks for (verified against sum.golang.org). gremlins (make mutate) is not packaged for Alpine: install it
-# with `GOTOOLCHAIN=auto go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0` before `make check`.
+# with `GOTOOLCHAIN=auto go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.6.0` before `make check`. It lands in
+# $(go env GOPATH)/bin, which `make mutate` appends to PATH itself: no PATH export is needed for a bare `make check`.
 schemaVersion: 1
 apk:
   - name: go

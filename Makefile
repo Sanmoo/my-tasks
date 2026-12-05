@@ -34,7 +34,12 @@ coverage-gate:
 # gate). The config file is auto-discovered from the module root.
 # `gremlins unleash` accepts a single package path, so expand one
 # invocation per package (each with its own failure gate).
+# `go install` drops gremlins in $(go env GOPATH)/bin, which a plain shell
+# (or an agent guest) does not have on PATH: append it here so a bare
+# `make check` finds the binary without exporting PATH first. It is only
+# appended, so a gremlins already on PATH keeps priority.
 .SILENT: mutate
 
 mutate:
+	export PATH="$$PATH:$$($(GO) env GOPATH)/bin"; \
 	$(foreach pkg,$(PURE_PACKAGES),gremlins unleash $(pkg) || exit 1;)

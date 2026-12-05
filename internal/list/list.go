@@ -2,7 +2,7 @@
 // Rank ordering of issues (the Fila order, issue.Compare — the rule
 // itself lives in internal/issue), the per-status glyphs, the
 // visibility rules (only done hides by default;
-// status/label/future-deferral filters), the single availability predicate over the
+// status/label/deferred filters), the single availability predicate over the
 // whole Vault and its deferred-until suffix rules, the computed blocked
 // state (an Issue is blocked while any ID in its blocked_by is not
 // done), and duplicate-rank detection. It is
@@ -231,8 +231,7 @@ func FormatLine(item issue.Item) string {
 // Options selects the issues a list view shows.
 //
 // All reveals done issues; without it, done issues are hidden. A future
-// deferral never hides an issue: the [defer ...] suffix marks it, and
-// Deferred is the one filter that keeps only those issues.
+// deferral never hides an issue: the [defer ...] suffix marks it.
 type Options struct {
 	// All reveals done issues (future-deferred issues are always
 	// shown, marked with DeferSuffix).
@@ -244,19 +243,16 @@ type Options struct {
 	// Labels narrows, when non-empty, to issues carrying at least one
 	// of these labels.
 	Labels []string
-	// Deferred narrows to issues with a future Deferral (now <
-	// deferred_until, the same IsFutureDeferred rule that draws the
-	// [defer ...] suffix). It only narrows: done stays hidden without
-	// All or Status, like in any other view.
+	// Deferred narrows to issues with a future deferral (IsFutureDeferred).
 	Deferred bool
 }
 
 // Visible reports whether item appears in a list view under opts at now.
 // done issues are hidden unless opts.All or an explicit opts.Status asks
 // for them; a future deferral does not hide an issue (the [defer ...]
-// suffix signals its unavailability), but opts.Deferred keeps only the
-// issues whose deferral is still ahead of now; opts.Labels narrow the
-// view to issues carrying at least one of the labels.
+// suffix signals its unavailability) unless opts.Deferred asks for only
+// those; opts.Labels narrow the view to issues carrying at least one of
+// the labels.
 func Visible(item issue.Item, opts Options, now time.Time) bool {
 	fm := item.Issue.Frontmatter
 	if opts.Status != "" {

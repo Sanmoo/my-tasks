@@ -26,11 +26,12 @@ const statusInProgress = "in_progress"
 // newListCmd builds `mt list`: issues in priority order (rank → backlog
 // by created_at → id), one glyph per status, done hidden by default
 // (--all reveals them), future-deferred always shown and marked with a
-// [defer ...] suffix, filterable by --status and --label.
+// [defer ...] suffix, filterable by --status, --label and --deferred.
 func newListCmd() *cobra.Command {
 	var all bool
 	var statusFilter string
 	var labelFilters []string
+	var deferred bool
 	cmd := &cobra.Command{
 		Use:   "list",
 		Short: "List issues in priority order",
@@ -42,20 +43,21 @@ func newListCmd() *cobra.Command {
 			return nil
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
-			return runList(cmd, all, statusFilter, labelFilters)
+			return runList(cmd, list.Options{All: all, Status: statusFilter, Labels: labelFilters, Deferred: deferred})
 		},
 	}
 	cmd.Flags().BoolVar(&all, "all", false, "also show done issues (future-deferred are always shown, marked with a suffix)")
 	cmd.Flags().StringVar(&statusFilter, "status", "", "only issues with this status")
 	cmd.Flags().StringArrayVar(&labelFilters, "label", nil, "only issues with this label; repeatable")
+	cmd.Flags().BoolVar(&deferred, "deferred", false, "only issues with a future deferral")
 	return cmd
 }
 
-// runList loads the vault's issues, sorts them, and prints them with the
-// given filters. The duplicate-rank warning goes to stderr and is
+// runList loads the vault's issues, sorts them, and prints those that
+// opts select. The duplicate-rank warning goes to stderr and is
 // computed over the whole vault, before any filter, so a filtered view
 // still reports vault integrity.
-func runList(cmd *cobra.Command, all bool, statusFilter string, labelFilters []string) error {
+func runList(cmd *cobra.Command, opts list.Options) error {
 	vaultDir, err := resolveVault(cmd)
 	if err != nil {
 		return err
@@ -71,7 +73,6 @@ func runList(cmd *cobra.Command, all bool, statusFilter string, labelFilters []s
 
 	now := time.Now()
 	out := cmd.OutOrStdout()
-	opts := list.Options{All: all, Status: statusFilter, Labels: labelFilters}
 	statusByID := list.StatusByID(items)
 	for _, it := range items {
 		if !list.Visible(it, opts, now) {
@@ -141,4 +142,4 @@ non-done Issue carry a [blocked] suffix; claimed issues carry a
 [claimed] suffix. Only done issues are hidden by default; --all shows
 them too. Issues deferred to the future are always shown, marked with
 a [defer MM-DD HH:MM] suffix. Use --status and --label to narrow the
-view.`
+view, and --deferred to keep only the issues deferred to the future.`

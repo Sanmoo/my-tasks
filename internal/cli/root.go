@@ -15,6 +15,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/Sanmoo/my-tasks2/internal/exitcode"
+	"github.com/Sanmoo/my-tasks2/internal/list"
 	"github.com/Sanmoo/my-tasks2/internal/vault"
 )
 
@@ -96,7 +97,7 @@ func NewRootCmd() *cobra.Command {
 			// Bare `mt` (no command after extracting @bookmark) lists the
 			// resolved vault's in_progress Issues — strictly `mt list
 			// --status in_progress` (see rootLong for the full behavior).
-			return runList(cmd, false, statusInProgress, nil)
+			return runList(cmd, list.Options{Status: statusInProgress})
 		},
 		SilenceErrors: true,
 		SilenceUsage:  true,

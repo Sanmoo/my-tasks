@@ -79,6 +79,8 @@ Usado por `/wayfinder`. O **map** é uma issue com **child** issues como tickets
 
 - `/triage` fala em *roles* — use as strings de `docs/agents/triage-labels.md`
   como labels do vault.
+- Labels da Software Factory (`factory:ready-for-agent`, `factory:needs-triage`):
+  veja a seção "Factory labels" de `docs/agents/triage-labels.md`.
 - `/to-tickets` publica um ticket por issue, blockers primeiro (ids reais antes
   de gravar as edges via `mt dep add`).
 - `/to-spec` publica a spec no corpo de uma issue com `ready-for-agent`.

@@ -17,3 +17,6 @@ go.work.sum
 
 # Sistema
 .DS_Store
+
+# Worktrees de tarefa
+/.worktrees/
